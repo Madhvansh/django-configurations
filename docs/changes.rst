@@ -7,6 +7,7 @@ Unreleased
 ^^^^^^^^^^
 
 - Prevent warning about ``FORMS_URLFIELD_ASSUME_HTTPS`` on Django 5.0.
+- Build the package with ``pyproject.toml`` instead of ``setup_requires``
 
 v2.5.1 (2023-11-30)
 ^^^^^^^^^^^^^^^^^^^
