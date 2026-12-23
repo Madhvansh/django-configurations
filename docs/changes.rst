@@ -11,7 +11,7 @@ Unreleased
 - Build the package with ``pyproject.toml`` instead of ``setup_requires``
 - Add compatibility with Python 3.13, 3.14 and 3.15. Python 3.15 no longer
   falls back to ``load_module()``, so v2.5.1 cannot import settings there.
-- Support ``MAILERS`` on Django 6.1, drop deprecated ``EMAIL_*`` defaults if both set.
+- Support ``MAILERS`` on Django 6.1, and prevent warnings about deprecated settings that a project does not set.
 
 v2.5.1 (2023-11-30)
 ^^^^^^^^^^^^^^^^^^^
