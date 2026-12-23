@@ -14,8 +14,9 @@ from .values import Value, setup_value
 
 installed = False
 
-# Django 6.1 deprecates EMAIL_* for MAILERS
-DEPRECATED_EMAIL_SETTINGS = {
+# Django 6.1 deprecates these. It warns about each one that is set, and refuses
+# the EMAIL_* ones together with MAILERS.
+DEPRECATED_SETTINGS = {
     "EMAIL_BACKEND",
     "EMAIL_FILE_PATH",
     "EMAIL_HOST",
@@ -27,6 +28,8 @@ DEPRECATED_EMAIL_SETTINGS = {
     "EMAIL_TIMEOUT",
     "EMAIL_USE_SSL",
     "EMAIL_USE_TLS",
+    "SIGNED_COOKIE_LEGACY_SALT_FALLBACK",
+    "USE_BLANK_CHOICE_DASH",
 }
 
 CONFIGURATION_ENVIRONMENT_VARIABLE = 'DJANGO_CONFIGURATION'
@@ -179,17 +182,18 @@ def wrap_loader(loader, class_name):
 
                 # Clean deprecated settings after building the class
                 #
-                # Don't use Django's default deprecated EMAIL_* if MAILERS is set - 
-                # Django raises ImproperlyConfigured if both set
-                if "MAILERS" in attributes:
-                    attributes = {
-                        name: value
-                        for name, value in attributes.items()
-                        if not (
-                            name in DEPRECATED_EMAIL_SETTINGS
-                            and getattr(global_settings, name, None) == value
-                        )
-                    }
+                # The class carries Django's defaults, and Django would take
+                # them for the project's own settings. Without them it falls
+                # back to the same values.
+                attributes = {
+                    name: value
+                    for name, value in attributes.items()
+                    if not (
+                        name in DEPRECATED_SETTINGS
+                        and hasattr(global_settings, name)
+                        and getattr(global_settings, name) == value
+                    )
+                }
 
                 for name, value in attributes.items():
                     if callable(value) and not getattr(value, 'pristine', False):
