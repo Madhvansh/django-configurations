@@ -50,7 +50,12 @@ class ConfigurationBase(type):
             # FORMS_URLFIELD_ASSUME_HTTPS is a transitional setting introduced
             # in Django 5.0.
             # https://docs.djangoproject.com/en/5.0/releases/5.0/#id2
-            "FORMS_URLFIELD_ASSUME_HTTPS"
+            "FORMS_URLFIELD_ASSUME_HTTPS",
+            # SIGNED_COOKIE_LEGACY_SALT_FALLBACK and USE_BLANK_CHOICE_DASH are
+            # transitional settings that are deprecated in Django 6.1.
+            # https://docs.djangoproject.com/en/6.1/releases/6.1/#features-deprecated-in-6-1
+            "SIGNED_COOKIE_LEGACY_SALT_FALLBACK",
+            "USE_BLANK_CHOICE_DASH",
         }
         # PASSWORD_RESET_TIMEOUT_DAYS is deprecated in favor of
         # PASSWORD_RESET_TIMEOUT in Django 3.1
