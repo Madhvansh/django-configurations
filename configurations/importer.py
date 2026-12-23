@@ -47,6 +47,8 @@ def install(check_options=False):
         orig_create_parser = base.BaseCommand.create_parser
 
         def create_parser(self, prog_name, subcommand):
+            if subcommand == 'test':
+                install_in_test_processes()
             parser = orig_create_parser(self, prog_name, subcommand)
             if isinstance(parser, OptionParser):
                 # in case the option_list is set the create_parser
@@ -65,6 +67,20 @@ def install(check_options=False):
         importer = ConfigurationFinder(check_options=check_options)
         sys.meta_path.insert(0, importer)
         installed = True
+
+
+def install_in_test_processes():
+    """
+    Install the importer in the processes of parallel tests as well. Unless
+    they are forked, they don't run the end of ``manage.py`` that does it.
+    """
+    from django.test import runner
+
+    # Django 3.2 can only fork and doesn't have this hook. If a project uses
+    # the hook itself, leave it alone.
+    default = getattr(runner, '_process_setup_stub', None)
+    if default and runner.ParallelTestSuite.process_setup is default:
+        runner.ParallelTestSuite.process_setup = install
 
 
 class ConfigurationFinder(PathFinder):

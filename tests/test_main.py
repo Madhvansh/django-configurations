@@ -1,10 +1,13 @@
 import os
 import subprocess
 import sys
+import tempfile
 
+from django import VERSION as DJANGO_VERSION
 from django.test import TestCase
 from django.core.exceptions import ImproperlyConfigured
 
+from unittest import skipIf
 from unittest.mock import patch
 
 from configurations.importer import ConfigurationFinder
@@ -129,6 +132,23 @@ class MainTests(TestCase):
             stdout=subprocess.PIPE,
         )
         self.assertIn('--configuration', proc.communicate()[0].decode('utf-8'))
+
+    @skipIf(DJANGO_VERSION < (4, 1), 'Django 3.2 can only fork')
+    def test_parallel_tests_without_fork(self):
+        code = (
+            "import multiprocessing\n"
+            "from configurations.management import execute_from_command_line\n"
+            "multiprocessing.set_start_method('spawn')\n"
+            "execute_from_command_line(\n"
+            "    ['manage.py', 'test', 'tests.parallel', '--parallel=2'])\n"
+        )
+        # Django copies the test database to the current folder
+        with tempfile.TemporaryDirectory() as folder:
+            proc = subprocess.run([sys.executable, '-c', code], cwd=folder,
+                                  env={**os.environ, 'PYTHONPATH': ROOT_DIR},
+                                  stderr=subprocess.PIPE, timeout=60)
+        self.assertIn('Ran 2 tests', proc.stderr.decode('utf-8'))
+        self.assertEqual(proc.returncode, 0)
 
     def test_django_setup_only_called_once(self):
         proc = subprocess.Popen(

@@ -12,6 +12,7 @@ Unreleased
 - Add compatibility with Python 3.13, 3.14 and 3.15. Python 3.15 no longer
   falls back to ``load_module()``, so v2.5.1 cannot import settings there.
 - Support ``MAILERS`` on Django 6.1, and prevent warnings about deprecated settings that a project does not set.
+- Install the importer in the processes of parallel tests, which aren't forked any more on Python 3.14.
 
 v2.5.1 (2023-11-30)
 ^^^^^^^^^^^^^^^^^^^
