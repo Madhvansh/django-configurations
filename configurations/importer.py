@@ -179,17 +179,18 @@ def wrap_loader(loader, class_name):
 
                 # Clean deprecated settings after building the class
                 #
-                # Don't use Django's default deprecated EMAIL_* if MAILERS is set - 
-                # Django raises ImproperlyConfigured if both set
-                if "MAILERS" in attributes:
-                    attributes = {
-                        name: value
-                        for name, value in attributes.items()
-                        if not (
-                            name in DEPRECATED_EMAIL_SETTINGS
-                            and getattr(global_settings, name, None) == value
-                        )
-                    }
+                # Don't pass on Django's own defaults for the EMAIL_* settings.
+                # Django 6.1 would warn about each of them, and raises
+                # ImproperlyConfigured if MAILERS is set as well. Without them
+                # it falls back to the same values.
+                attributes = {
+                    name: value
+                    for name, value in attributes.items()
+                    if not (
+                        name in DEPRECATED_EMAIL_SETTINGS
+                        and getattr(global_settings, name, None) == value
+                    )
+                }
 
                 for name, value in attributes.items():
                     if callable(value) and not getattr(value, 'pristine', False):
