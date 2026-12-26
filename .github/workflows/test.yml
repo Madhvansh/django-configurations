@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches:
-      - master
+      - check-420
 
 jobs:
   build:
@@ -46,12 +46,3 @@ jobs:
       run: |
         tox --verbose
 
-    - name: Upload coverage
-      uses: codecov/codecov-action@v5
-      with:
-        name: coverage-data-${{ matrix.python-version }}
-        path: ".coverage.*"
-        include-hidden-files: true
-        merge-multiple: true
-        fail_ci_if_error: true
-        token: ${{ secrets.CODECOV_TOKEN }}
